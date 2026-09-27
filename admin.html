@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>모던 루틴 | 관리자</title>
+    <style>
+      :root {
+        --bg: #f7f3f1;
+        --panel: #ffffff;
+        --panel-soft: #f5efe9;
+        --text: #1d1d1f;
+        --muted: #6d6a67;
+        --primary: #d77f5d;
+        --primary-deep: #bf6449;
+        --line: rgba(29, 29, 31, 0.08);
+        --shadow: 0 18px 40px rgba(76, 58, 44, 0.09);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, #f8f4f1 0%, #fffaf7 100%);
+        color: var(--text);
+        font-family: "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+      }
+      a { color: inherit; text-decoration: none; }
+      button, input, select { font: inherit; }
+      table { border-collapse: collapse; }
+
+      .container {
+        width: min(1360px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .admin-shell {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: #1d1d1f;
+        color: white;
+        padding: 28px 18px;
+      }
+
+      .hamburger {
+        display: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.6);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+        cursor: pointer;
+      }
+
+      .hamburger span {
+        display: block;
+        width: 18px;
+        height: 2px;
+        background: var(--text);
+        border-radius: 999px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary) 0%, #f6d2a9 100%);
+        display: grid;
+        place-items: center;
+        color: white;
+      }
+
+      .menu {
+        display: grid;
+        gap: 10px;
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        color: rgba(255,255,255,0.7);
+        background: rgba(255,255,255,0.02);
+      }
+
+      .menu-item.active {
+        background: rgba(215, 127, 93, 0.16);
+        color: white;
+      }
+
+      .content {
+        padding: 26px 24px 40px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 22px;
+      }
+
+      .topbar h1 {
+        margin: 0;
+        font-size: clamp(2rem, 3vw, 3.2rem);
+        letter-spacing: -0.05em;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .pill-btn, .primary-btn {
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .pill-btn {
+        background: rgba(255,255,255,0.75);
+        border: 1px solid var(--line);
+        padding: 10px 16px;
+      }
+
+      .primary-btn {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+        color: white;
+        padding: 13px 20px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .form-panel {
+        background: rgba(255,255,255,0.72);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+
+      .form-panel h2 {
+        margin: 0 0 18px;
+        font-size: 1.5rem;
+        letter-spacing: -0.04em;
+      }
+
+      .product-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.7);
+        padding: 12px 14px;
+        font: inherit;
+      }
+
+      .field textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      .stat-card {
+        background: rgba(255,255,255,0.72);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .stat-card .label {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .stat-card .number {
+        display: block;
+        margin-top: 12px;
+        font-size: 2.1rem;
+        letter-spacing: -0.06em;
+      }
+
+      .stat-card .trend {
+        display: inline-block;
+        margin-top: 10px;
+        color: var(--primary-deep);
+        font-weight: 700;
+        font-size: 0.86rem;
+      }
+
+      .chart-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 22px;
+        margin-bottom: 24px;
+      }
+
+      .panel {
+        background: rgba(255,255,255,0.72);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 1.4rem;
+        letter-spacing: -0.04em;
+      }
+
+      .chart-box {
+        height: 260px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(215,127,93,0.08), rgba(242,201,139,0.14));
+        position: relative;
+        overflow: hidden;
+      }
+
+      .bars {
+        position: absolute;
+        inset: auto 22px 18px 22px;
+        height: 170px;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .bar {
+        flex: 1;
+        background: linear-gradient(180deg, var(--primary) 0%, #f0c995 100%);
+        border-radius: 12px 12px 0 0;
+      }
+
+      .bars .bar:nth-child(1) { height: 40%; }
+      .bars .bar:nth-child(2) { height: 65%; }
+      .bars .bar:nth-child(3) { height: 55%; }
+      .bars .bar:nth-child(4) { height: 80%; }
+      .bars .bar:nth-child(5) { height: 72%; }
+      .bars .bar:nth-child(6) { height: 92%; }
+      .bars .bar:nth-child(7) { height: 86%; }
+
+      .mini-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .mini-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: rgba(255,255,255,0.45);
+      }
+
+      .mini-item strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .mini-item small {
+        color: var(--muted);
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 78px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: rgba(242, 201, 139, 0.28);
+        color: #724f27;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .table-panel {
+        background: rgba(255,255,255,0.72);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 22px;
+      }
+
+      table {
+        width: 100%;
+        border-spacing: 0;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 16px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.8rem;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      tbody tr:last-child td { border-bottom: none; }
+
+      .product-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+
+      .chip {
+        display: inline-flex;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(215, 127, 93, 0.08);
+        color: var(--primary-deep);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .footer {
+        padding: 24px 0 50px;
+      }
+
+      .footer-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        color: var(--muted);
+      }
+
+      @media (max-width: 1100px) {
+        .admin-shell {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid,
+        .chart-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 700px) {
+        .stats-grid,
+        .chart-grid {
+          grid-template-columns: 1fr;
+        }
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .topbar-actions {
+          width: 100%;
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .container {
+          width: min(100% - 20px, 1360px);
+        }
+
+        .admin-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          padding: 18px 14px;
+        }
+
+        .content {
+          padding: 18px 14px 28px;
+        }
+
+        .stats-grid,
+        .chart-grid {
+          grid-template-columns: 1fr !important;
+        }
+
+        .topbar-actions,
+        .footer-wrap {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .primary-btn,
+        .pill-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <span>모던 루틴</span>
+        </div>
+
+        <div class="menu">
+          <div class="menu-item active">대시보드</div>
+          <div class="menu-item"><a href="index.html">쇼핑몰 홈</a></div>
+          <div class="menu-item"><a href="orders.html">주문 관리</a></div>
+          <div class="menu-item"><a href="customers.html">고객 관리</a></div>
+          <div class="menu-item"><a href="brand.html">브랜드</a></div>
+          <div class="menu-item"><a href="cart.html">장바구니</a></div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="topbar">
+          <h1>관리자 대시보드</h1>
+
+          <div class="topbar-actions">
+            <button class="pill-btn">이번 달</button>
+            <button class="primary-btn">신규 상품 등록</button>
+          </div>
+        </div>
+
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="label">총 매출</div>
+            <span class="number">₩9,420,000</span>
+            <span class="trend">+12.4% ↑</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="label">주문 수</div>
+            <span class="number">1,284</span>
+            <span class="trend">+8.1% ↑</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="label">신규 고객</div>
+            <span class="number">238</span>
+            <span class="trend">+15.3% ↑</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="label">재구매 비율</div>
+            <span class="number">72%</span>
+            <span class="trend">+4.7% ↑</span>
+          </div>
+        </section>
+
+        <section class="chart-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>월별 매출</h2>
+              <span class="chip">2026</span>
+            </div>
+
+            <div class="chart-box">
+              <div class="bars">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>주요 현황</h2>
+            </div>
+
+            <div class="mini-list">
+              <div class="mini-item">
+                <div>
+                  <strong>배송 준비</strong>
+                  <small>현재 처리 중</small>
+                </div>
+                <span class="status">48건</span>
+              </div>
+
+              <div class="mini-item">
+                <div>
+                  <strong>반품 요청</strong>
+                  <small>검토 필요</small>
+                </div>
+                <span class="status">12건</span>
+              </div>
+
+              <div class="mini-item">
+                <div>
+                  <strong>재고 부족</strong>
+                  <small>확인 필요</small>
+                </div>
+                <span class="status">9건</span>
+              </div>
+
+              <div class="mini-item">
+                <div>
+                  <strong>신규 리뷰</strong>
+                  <small>오늘 등록</small>
+                </div>
+                <span class="status">31개</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-panel">
+          <h2>상품 등록</h2>
+
+          <form class="product-form">
+            <div class="field">
+              <label for="productName">상품명</label>
+              <input id="productName" type="text" value="따뜻한 무드등 세트" />
+            </div>
+
+            <div class="field">
+              <label for="category">카테고리</label>
+              <select id="category">
+                <option>홈 인테리어</option>
+                <option>홈카페</option>
+                <option>리빙</option>
+                <option>뷰티</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="price">판매가</label>
+              <input id="price" type="text" value="29,000원" />
+            </div>
+
+            <div class="field">
+              <label for="stock">재고 수량</label>
+              <input id="stock" type="number" value="142" />
+            </div>
+
+            <div class="field full">
+              <label for="desc">상품 설명</label>
+              <textarea id="desc">집 안 분위기를 고급스럽게 바꾸는 따뜻한 조명 세트입니다. 낮은 조도로 편안한 분위기를 연출하며 데스크탑과 침실에 잘 어울립니다.</textarea>
+            </div>
+
+            <div class="field full">
+              <button class="primary-btn" type="submit">상품 등록하기</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="table-panel">
+          <div class="panel-head">
+            <h2>최근 상품 목록</h2>
+            <button class="pill-btn">관리</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>상품명</th>
+                <th>카테고리</th>
+                <th>가격</th>
+                <th>재고</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <img class="thumb" src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" alt="무드등" />
+                    <span>따뜻한 무드등 세트</span>
+                  </div>
+                </td>
+                <td>홈 인테리어</td>
+                <td>29,000원</td>
+                <td>142개</td>
+                <td><span class="chip">판매중</span></td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <img class="thumb" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80" alt="컵세트" />
+                    <span>모던 티타임 컵세트</span>
+                  </div>
+                </td>
+                <td>홈카페</td>
+                <td>34,000원</td>
+                <td>86개</td>
+                <td><span class="chip">판매중</span></td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <img class="thumb" src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=800&q=80" alt="마사지기" />
+                    <span>홈케어 마사지기</span>
+                  </div>
+                </td>
+                <td>뷰티</td>
+                <td>69,000원</td>
+                <td>18개</td>
+                <td><span class="chip">재고 낮음</span></td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <img class="thumb" src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80" alt="테이블 스탠드" />
+                    <span>원목 테이블 스탠드</span>
+                  </div>
+                </td>
+                <td>리빙</td>
+                <td>54,000원</td>
+                <td>67개</td>
+                <td><span class="chip">판매중</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="container footer-wrap">
+        <div class="brand" style="color: var(--text);">
+          <div class="brand-mark">M</div>
+          <span>모던 루틴</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="#">운영 가이드</a>
+          <a href="#">고객센터</a>
+          <a href="#">통계 리포트</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
